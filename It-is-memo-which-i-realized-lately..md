@@ -26,16 +26,168 @@ above code is extension of nsdictionary.
 you can use it as function of nsdictionary. 
 
 # to get rid of space at uitableview header which is uitableview with grouped
+```
+func tableView(tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat{
+        return CGFloat.min
+    }
+    
+    func tableView(tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        return nil
+    }
+```
 
 # to fix space uitableview sepalator
+I create extension because i might use it so many times.
+```
+import UIKit
 
+
+extension  UIViewController{
+    func setResizeSepalator(){
+        let version = NSString(string: UIDevice.currentDevice().systemVersion).doubleValue
+        UITableView.appearance().separatorInset = UIEdgeInsetsZero
+        UITableViewCell.appearance().separatorInset = UIEdgeInsetsZero
+        if version >= 8 {
+            UITableView.appearance().layoutMargins = UIEdgeInsetsZero
+            UITableViewCell.appearance().layoutMargins = UIEdgeInsetsZero
+        }
+  
+```
 # to pay attention to autolayout
 * you should create @1x size parts.
 * you should not think what main storyboard size is correct.
 
-# what is extension 
-
 # what is delegate
+* like interface of java.
+* for example, you can use it when you should notify another class after connecting to internet.
+```
+//
+//  ConnectionBySession.swift
+//  ShotAlertForSwift
+//
+//  Created by 平塚 俊輔 on 2015/04/07.
+//  Copyright (c) 2015年 &#24179;&#22618;&#12288;&#20426;&#36628;. All rights reserved.
+//
+
+protocol ConnectionResultBySession{
+    func showResult(resultMessage: String?) -> Void
+    func handleErrorForConnection()
+}
+
+public class ConnectionBySession : NSObject,NSURLSessionDataDelegate{
+    
+    // 参考:
+    // NSURLConnection ttp://stackoverflow.com/questions/24176362/ios-swift-and-nsurlconnection
+    // Delegate, Protocol ttp://qiita.com/mochizukikotaro/items/a5bc60d92aa2d6fe52ca
+    
+    // nilが入ってるなんてあり得ない！
+    var urlStr : String
+    var data : NSMutableData? = nil
+    var delegate : ConnectionResultBySession!
+    var error:NSError?
+    var status:Int?
+    var session:NSURLSession!
+    
+    // コンストラクタ
+    public init(urlStr: String) {
+        self.data = NSMutableData()
+        self.urlStr = urlStr
+    }
+    
+    // アクセス
+    public func doConnect() -> Void{
+        println(urlStr)
+        var url : NSURL = NSURL(string: urlStr)!
+        
+        //タイムアウトは15秒
+        var config = NSURLSessionConfiguration.defaultSessionConfiguration()
+        config.timeoutIntervalForRequest = 15
+        //
+        self.session = NSURLSession(configuration: config,
+            delegate: self,
+            delegateQueue: NSOperationQueue.mainQueue())
+        
+        var task:NSURLSessionDataTask = self.session.dataTaskWithURL(url)
+        task.resume()
+    }
+    
+    public func URLSession(session: NSURLSession, dataTask: NSURLSessionDataTask, didReceiveResponse response: NSURLResponse, completionHandler: (NSURLSessionResponseDisposition) -> Void){
+        println("request_start")
+        
+        if response.isKindOfClass(NSHTTPURLResponse){
+            let httpURLResponse:NSHTTPURLResponse = response as NSHTTPURLResponse
+            
+            self.status = httpURLResponse.statusCode
+            
+            
+            if self.status == 200{
+                //println("success")
+                
+                let disposition:NSURLSessionResponseDisposition = NSURLSessionResponseDisposition.Allow
+                completionHandler(disposition)
+            }else{
+                self.delegate.handleErrorForConnection()
+            }
+        }
+        
+        
+    }
+    public func URLSession(session: NSURLSession, dataTask: NSURLSessionDataTask, didBecomeDownloadTask downloadTask: NSURLSessionDownloadTask){
+        println("didBecomeDownloadTask")
+    }
+    
+    public func URLSession(session: NSURLSession, dataTask: NSURLSessionDataTask, didReceiveData data: NSData){
+        
+        //        let json : String = NSString(data: data, encoding: NSUTF8StringEncoding)!
+        //        println(json)
+        
+        
+        self.data!.appendData(data)
+        self.delegate.showResult("success")
+        
+        
+        
+    }
+    
+    public func URLSession(session: NSURLSession, task: NSURLSessionTask, didCompleteWithError error: NSError?){
+        println(error)
+        if error != nil{
+            //println("didCompleteWithError")
+            self.delegate.handleErrorForConnection()
+        }
+        
+        
+    }
+    public func URLSession(session: NSURLSession, didBecomeInvalidWithError error: NSError?){
+        println(error)
+        
+        if error != nil{
+            //println("didCompleteWithError")
+            self.delegate.handleErrorForConnection()
+        }
+    }
+    
+    func cancelConnect(){
+        self.session.getTasksWithCompletionHandler
+            {
+                (dataTasks, uploadTasks, downloadTasks) -> Void in
+                
+                self.cancelTasksByUrl(dataTasks     as [NSURLSessionTask])
+                
+        }
+    }
+    
+    private func cancelTasksByUrl(tasks: [NSURLSessionTask])
+    {
+        for task in tasks
+        {
+            task.cancel()
+        }
+    }
+}
+
+```
+I want to share it on github.
 
 # how to check memory
 
