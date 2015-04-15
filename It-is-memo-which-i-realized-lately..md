@@ -28,12 +28,9 @@ you can use it as function of nsdictionary.
 # to get rid of space at uitableview header which is uitableview with grouped
 ```
 func tableView(tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat{
-        return CGFloat.min
-    }
+    return CGFloat.min
+}
     
-    func tableView(tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        return nil
-    }
 ```
 
 # to fix space uitableview sepalator
