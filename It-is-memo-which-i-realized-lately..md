@@ -192,5 +192,10 @@ I want to share it on github.
 # how to check memory
 
 # not to be able to parse data from connection
+* I don't know why raw data did not get to be parsed.
+* However I got to parse data by following code.
+```
+Optional(Error Domain=NSCocoaErrorDomain Code=3840 "The operation couldn’t be completed. (Cocoa error 3840.)" (Unterminated string around character 19793.) UserInfo=0x170477200 {NSDebugDescription=Unterminated string around character 19793.})
+```
+* However,I don't get rid of above error.I must resolve this problem.
  
-
